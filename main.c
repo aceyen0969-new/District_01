@@ -10,7 +10,7 @@ PSP_MAIN_THREAD_ATTR(THREAD_ATTR_USER);
 #define SCREEN_WIDTH 480
 #define SCREEN_HEIGHT 272
 #define BUFFER_WIDTH 512
-#define MAX_BUILDING_VERTICES 216
+#define MAX_BUILDING_VERTICES 1024
 
 static unsigned int __attribute__((aligned(16))) displayList[262144];
 
@@ -63,8 +63,130 @@ static void addFace(
     int i;
 
     for (i = 0; i < 6; i++) {
-        buildings[buildingVertexCount++] = face[i];
+        if (buildingVertexCount < MAX_BUILDING_VERTICES) {
+            buildings[buildingVertexCount++] = face[i];
+        }
     }
+}
+
+static void addBox(
+    float x, float y, float z,
+    float w, float h, float d,
+    unsigned int color
+) {
+    addFace(
+        x,y,z,
+        x+w,y,z,
+        x+w,y+h,z,
+        x,y+h,z,
+        color
+    );
+
+    addFace(
+        x+w,y,z-d,
+        x,y,z-d,
+        x,y+h,z-d,
+        x+w,y+h,z-d,
+        color
+    );
+
+    addFace(
+        x,y,z-d,
+        x,y,z,
+        x,y+h,z,
+        x,y+h,z-d,
+        color
+    );
+
+    addFace(
+        x+w,y,z,
+        x+w,y,z-d,
+        x+w,y+h,z-d,
+        x+w,y+h,z,
+        color
+    );
+
+    addFace(
+        x,y+h,z,
+        x+w,y+h,z,
+        x+w,y+h,z-d,
+        x,y+h,z-d,
+        color
+    );
+
+    addFace(
+        x,y,z-d,
+        x+w,y,z-d,
+        x+w,y,z,
+        x,y,z,
+        color
+    );
+}
+
+static void addBuildingDetails(Building b) {
+    float bottom = -1.0f;
+    float front = b.z + 0.05f;
+    float windowWidth = 0.65f;
+    float windowHeight = 0.85f;
+    float positions[2];
+
+    positions[0] = b.x + 0.55f;
+    positions[1] = b.x + b.width - 1.20f;
+
+    int row;
+    int column;
+
+    for (row = 0; bottom + 1.7f + row * 1.5f < b.height - 0.8f; row++) {
+        float windowBottom = bottom + 1.7f + row * 1.5f;
+
+        for (column = 0; column < 2; column++) {
+            float wx = positions[column];
+
+            addFace(
+                wx,windowBottom,front,
+                wx+windowWidth,windowBottom,front,
+                wx+windowWidth,windowBottom+windowHeight,front,
+                wx,windowBottom+windowHeight,front,
+                0xFFB5A58E
+            );
+
+            addFace(
+                wx+0.09f,windowBottom+0.09f,front+0.04f,
+                wx+windowWidth-0.09f,windowBottom+0.09f,front+0.04f,
+                wx+windowWidth-0.09f,windowBottom+windowHeight-0.09f,front+0.04f,
+                wx+0.09f,windowBottom+windowHeight-0.09f,front+0.04f,
+                0xFF263D49
+            );
+        }
+    }
+
+    float doorX = b.x + (b.width - 1.0f) * 0.5f;
+
+    addFace(
+        doorX,bottom+0.05f,front,
+        doorX+1.0f,bottom+0.05f,front,
+        doorX+1.0f,bottom+1.6f,front,
+        doorX,bottom+1.6f,front,
+        0xFFB49A76
+    );
+
+    addFace(
+        doorX+0.10f,bottom+0.10f,front+0.04f,
+        doorX+0.90f,bottom+0.10f,front+0.04f,
+        doorX+0.90f,bottom+1.50f,front+0.04f,
+        doorX+0.10f,bottom+1.50f,front+0.04f,
+        0xFF49372E
+    );
+
+    addBox(
+        b.x + b.width * 0.35f,
+        b.height,
+        b.z - b.depth * 0.7f,
+        1.2f,
+        0.7f,
+        1.2f,
+        0xFF77736D
+    );
 }
 
 static void buildCityBuildings(void) {
@@ -78,7 +200,6 @@ static void buildCityBuildings(void) {
         float w = b.width;
         float h = b.height;
         float d = b.depth;
-
         float bottom = -1.0f;
 
         addFace(
@@ -128,6 +249,8 @@ static void buildCityBuildings(void) {
             x,bottom,z,
             0xFF45413C
         );
+
+        addBuildingDetails(b);
     }
 }
 
