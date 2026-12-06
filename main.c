@@ -1,4 +1,4 @@
-
+#include "survivor.h"
 #include <pspkernel.h>
 #include <pspdisplay.h>
 #include <pspctrl.h>
@@ -391,8 +391,14 @@ int main(void) {
 
     buildCityBuildings();
     buildStreets();
-    buildPlayer();
 
+    int survivorLoaded = loadSurvivor(
+        "ms0:/PSP/GAME/AOT-Homebrew/District_01_Survivor.d01"
+    );
+
+    if (!survivorLoaded) {
+        buildPlayer();
+    }
     sceGuInit();
     sceGuStart(GU_DIRECT, displayList);
 
@@ -465,11 +471,15 @@ int main(void) {
         sceGumTranslate(&playerPosition);
         sceGumRotateY(playerRotation * 0.01745329f);
 
+        if (survivorLoaded) {
+            drawSurvivor();
+        } else {
         sceGumDrawArray(
             GU_TRIANGLES,
             GU_COLOR_8888 | GU_VERTEX_32BITF | GU_TRANSFORM_3D,
             playerVertexCount, 0, player
-        );
+            );
+    }
 
         sceGumPopMatrix();
 

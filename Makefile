@@ -1,5 +1,5 @@
 TARGET = AOT-Homebrew
-OBJS = main.o
+OBJS = main.o survivor.o
 
 CFLAGS = -O2 -G0 -Wall
 ASFLAGS = $(CFLAGS)
