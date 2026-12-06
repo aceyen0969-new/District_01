@@ -371,6 +371,8 @@ static void updatePlayer(void) {
     if (length > 0.15f) {
         playerRotation = atan2f(moveX, -moveZ) * 57.29578f;
     }
+
+    setSurvivorMoving(length > 0.15f);
 }
 
 int main(void) {
@@ -396,6 +398,14 @@ int main(void) {
         "ms0:/PSP/GAME/AOT-Homebrew/District_01_Survivor.d01"
     );
 
+    int animationLoaded = 0;
+
+    if (survivorLoaded) {
+        animationLoaded = loadSurvivorAnimation(
+            "ms0:/PSP/GAME/AOT-Homebrew/District_01_Survivor_Animation.d01a"
+        );
+    }
+
     if (!survivorLoaded) {
         buildPlayer();
     }
@@ -418,9 +428,10 @@ int main(void) {
     sceGuSync(GU_SYNC_FINISH, GU_SYNC_WHAT_DONE);
     sceDisplayWaitVblankStart();
     sceGuDisplay(GU_TRUE);
-
+    
     while (1) {
         updatePlayer();
+        updateSurvivorAnimation();
 
         sceGuStart(GU_DIRECT, displayList);
 
